@@ -1,0 +1,28 @@
+== 1. Roles at start (Transaction AllowList) ==
+  {'owner': 'Admin', 'manager': 'None', 'enabled': 'None', 'none': 'None', 'extra': 'None'}
+== 2. Transactions before any grant ==
+  owner (Admin): mined, success
+  enabled (still None): rejected at RPC: {'code': -32000, 'message': 'cannot issue transaction from non-allow listed address: 0x52201b63cA1800b3A575b03
+  same, via node 2: rejected at RPC: {'code': -32000, 'message': 'cannot issue transaction from non-allow listed address: 0x52201b63cA1800b3A575b03
+== 3. Role hierarchy ==
+  owner calls setManager(manager): mined, success | role None -> Manager
+  manager calls setEnabled(enabled): mined, success | role None -> Enabled
+  manager calls setAdmin(extra): mined, FAILED | role None -> None
+  manager calls setManager(extra): mined, FAILED | role None -> None
+  manager calls setNone(owner): mined, FAILED | role Admin -> Admin
+  enabled calls setEnabled(extra): mined, FAILED | role None -> None
+== 4. Sending after the grant ==
+  enabled: mined, success
+  none: rejected at RPC: {'code': -32000, 'message': 'cannot issue transaction from non-allow listed address: 0xdab5d540D3578D852251095
+== 5. Contract Deployer AllowList ==
+  enabled is Enabled for transactions, None for deploying
+  enabled deploys directly: mined, FAILED
+  owner deploys a factory: mined, success
+  enabled calls the factory: mined, success | address created by factory: 0x0000000000000000000000000000000000000000
+  owner calls the factory: mined, success | address created by factory: 0xda6806021be9506081adbb12919f939ddcabad36
+== 6. Revocation ==
+  manager calls setNone(enabled): mined, success | role Enabled -> None
+  enabled after removal: rejected at RPC: {'code': -32000, 'message': 'cannot issue transaction from non-allow listed address: 0x52201b63cA1800b3A575b03
+== 7. Reading from node 2, no login, no key ==
+  sender: True | value: 12345 | input: payment reference 7788
+  recipient balance: 100000000000000000000012345
